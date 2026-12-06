@@ -1,0 +1,225 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { Search, SlidersHorizontal } from 'lucide-react';
+import { ModuleConfig } from '@/config/modules.config';
+import { listingService } from '@/services/listingService';
+import { Listing, PaginatedResponse } from '@/types/nbq.types';
+import { ListingCard } from '@/components/common/ListingCard';
+import { AdBanner } from '@/components/common/AdBanner';
+import { EmptyState, LoadingGrid } from '@/components/common/StateViews';
+
+export default function ModuleExplorerClient({ config }: { config: ModuleConfig }) {
+  const [subCategory, setSubCategory] = useState<string>('ALL');
+  const [search, setSearch] = useState<string>('');
+  const [filters, setFilters] = useState<Record<string, string | boolean>>({});
+  const [sortBy, setSortBy] = useState<string>(config.sortOptions[0].value);
+  const [page, setPage] = useState<number>(1);
+  const [data, setData] = useState<PaginatedResponse<Listing> | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    listingService
+      .getListings({
+        module: config.key,
+        subCategory,
+        search,
+        filters,
+        sortBy,
+        page,
+        pageSize: 6,
+      })
+      .then((res) => {
+        if (active) {
+          setData(res);
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [config.key, subCategory, search, filters, sortBy, page]);
+
+  return (
+    <main className="min-h-screen bg-white pb-16">
+      <section className={`border-b ${config.accent.border} ${config.accent.badgeBg} py-10`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span
+            className={`inline-block text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-white ${config.accent.badgeText} border ${config.accent.border}`}
+          >
+            {config.tagline}
+          </span>
+          <h1 className="mt-3 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+            {config.title}
+          </h1>
+          <p className="mt-2 text-slate-600 max-w-2xl text-sm sm:text-base">
+            {config.description}
+          </p>
+
+          <div className="mt-6 flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder={`Search ${config.key} by title, district, locality, or tags...`}
+                className={`w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 ${config.accent.ring}`}
+              />
+            </div>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-700"
+            >
+              {config.sortOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  Sort: {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="mt-5 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setSubCategory('ALL');
+                setPage(1);
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                subCategory === 'ALL'
+                  ? config.accent.primary
+                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              All {config.title.split(' ')[0]}
+            </button>
+            {config.subCategories.map((cat) => (
+              <button
+                type="button"
+                key={cat}
+                onClick={() => {
+                  setSubCategory(cat);
+                  setPage(1);
+                }}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                  subCategory === cat
+                    ? config.accent.primary
+                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <aside className="lg:col-span-1 space-y-5">
+          <div className="p-5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <SlidersHorizontal className="w-4 h-4" /> Refine Results
+              </h2>
+              <button
+                type="button"
+                onClick={() => setFilters({})}
+                className="text-xs text-slate-500 hover:text-slate-900 underline"
+              >
+                Reset
+              </button>
+            </div>
+
+            {config.filters.map((f) => (
+              <div key={f.key} className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-700">{f.label}</label>
+                {f.type === 'select' && (
+                  <select
+                    value={(filters[f.key] as string) || 'ALL'}
+                    onChange={(e) => {
+                      setFilters((prev) => ({ ...prev, [f.key]: e.target.value }));
+                      setPage(1);
+                    }}
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                  >
+                    <option value="ALL">All {f.label}s</option>
+                    {f.options?.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt.replace(/_/g, ' ')}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {f.type === 'boolean' && (
+                  <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(filters[f.key])}
+                      onChange={(e) => {
+                        setFilters((prev) => ({
+                          ...prev,
+                          [f.key]: e.target.checked ? true : '',
+                        }));
+                        setPage(1);
+                      }}
+                      className="rounded border-slate-300"
+                    />
+                    Required / Available
+                  </label>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <AdBanner placement="SIDEBAR_CARD" targetModule={config.key} />
+        </aside>
+
+        <section className="lg:col-span-3">
+          {loading ? (
+            <LoadingGrid />
+          ) : data && data.items.length > 0 ? (
+            <>
+              <p className="text-xs text-slate-500 mb-4">
+                Showing <strong>{data.items.length}</strong> of{' '}
+                <strong>{data.totalItems}</strong> verified listings
+              </p>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {data.items.map((listing) => (
+                  <ListingCard key={listing.id} listing={listing} />
+                ))}
+              </div>
+
+              {data.totalPages > 1 && (
+                <div className="mt-10 flex items-center justify-center gap-2">
+                  {Array.from({ length: data.totalPages }, (_, i) => i + 1).map((p) => (
+                    <button
+                      type="button"
+                      key={p}
+                      onClick={() => setPage(p)}
+                      className={`w-9 h-9 rounded-lg text-xs font-semibold ${
+                        p === data.currentPage
+                          ? config.accent.primary
+                          : 'border border-slate-200 text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <EmptyState message="No matching listings found. Try clearing filters or searching another district." />
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}
