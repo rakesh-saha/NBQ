@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, X, PlusCircle, ShieldCheck, User } from 'lucide-react';
 
 const NAV_LINKS = [
+  { href: '/', label: 'Home' },
   { href: '/tourism', label: 'Tourism' },
   { href: '/properties', label: 'Properties' },
   { href: '/stays', label: 'Stays & Venues' },
@@ -37,7 +38,7 @@ export function Navbar() {
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-6">
           {NAV_LINKS.map((link) => {
-            const active = pathname.startsWith(link.href);
+            const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
             return (
               <Link
                 key={link.href}
