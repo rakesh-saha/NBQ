@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const repoName = "<your-repo-name>";
+const repoName = "NBQ";
 const isGitHubActions = process.env.GITHUB_ACTIONS === "true";
 
 const nextConfig: NextConfig = {
