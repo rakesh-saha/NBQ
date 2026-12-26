@@ -4,6 +4,14 @@ import { MODULES_CONFIG } from '@/config/modules.config';
 import { ModuleKey } from '@/types/nbq.types';
 import ModuleExplorerClient from './ModuleExplorerClient';
 
+export function generateStaticParams() {
+  return Object.keys(MODULES_CONFIG).map((module) => ({
+    module,
+  }));
+}
+
+export const dynamicParams = false;
+
 async function ResolvedModuleExplorer({
   params,
 }: {

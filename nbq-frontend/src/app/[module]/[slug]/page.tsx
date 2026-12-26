@@ -21,7 +21,7 @@ export function generateStaticParams(): RouteParams[] {
 
 // Optional: set to false if you want strict static-only routes;
 // leave omitted/true if you plan to handle unknown slugs client-side later.
-export const dynamicParams = true;
+export const dynamicParams = false;
 
 async function ResolvedDetail({
   params,
