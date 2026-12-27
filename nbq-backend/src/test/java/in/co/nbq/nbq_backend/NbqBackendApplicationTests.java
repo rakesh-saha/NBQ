@@ -1,0 +1,35 @@
+package in.co.nbq.nbq_backend;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class NbqBackendApplicationTests {
+	@Autowired
+	private MockMvc mockMvc;
+
+	@Test
+	void contextLoads() {
+	}
+
+	@Test
+	void listingApiSupportsBuilderFiltersAndPriceSorting() throws Exception {
+		mockMvc.perform(get("/api/v1/listings")
+						.param("module", "properties")
+						.param("filter_district", "Darjeeling")
+						.param("filter_purpose", "Sale")
+						.param("filter_roadAccess", "true")
+						.param("sortBy", "price_asc"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.items").isArray())
+				.andExpect(jsonPath("$.pageSize").value(12));
+	}
+}

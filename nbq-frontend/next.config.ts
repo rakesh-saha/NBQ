@@ -2,10 +2,10 @@ import type { NextConfig } from "next";
 
 const repoName = "NBQ";
 const isGitHubActions = process.env.GITHUB_ACTIONS === "true";
+const apiProxyTarget = (process.env.API_PROXY_TARGET || "http://localhost:8080").replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
-  output: "export",
-  trailingSlash: true,
+  trailingSlash: false,
   basePath: isGitHubActions ? `/${repoName}` : "",
   assetPrefix: isGitHubActions ? `/${repoName}/` : "",
   images: {
@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     agentFeedback: true,
+    proxyClientMaxBodySize: "50mb",
   },
   turbopack: {
     rules: {
@@ -21,6 +22,14 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${apiProxyTarget}/api/:path*`,
+      },
+    ];
   },
 };
 

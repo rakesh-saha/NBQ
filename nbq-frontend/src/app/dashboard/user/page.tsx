@@ -8,11 +8,16 @@ import { Listing } from '@/types/nbq.types';
 
 export default function UserDashboardPage() {
   const [items, setItems] = useState<Listing[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    listingService.getListings({ includeUnapproved: true, pageSize: 50 }).then((res) => {
-      setItems(res.items);
-    });
+    listingService.getAllListings({ includeUnapproved: true })
+      .then(setItems)
+      .catch((loadError: unknown) => {
+        setError(loadError instanceof Error ? loadError.message : 'Unable to load submissions.');
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -27,6 +32,8 @@ export default function UserDashboardPage() {
         </Link>
       </div>
 
+      {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+      {loading && <p className="text-sm text-slate-500">Loading submissions from the server...</p>}
       <div className="overflow-x-auto border border-slate-200 rounded-2xl">
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">

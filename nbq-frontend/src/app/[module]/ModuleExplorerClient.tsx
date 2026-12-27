@@ -17,23 +17,33 @@ export default function ModuleExplorerClient({ config }: { config: ModuleConfig 
   const [page, setPage] = useState<number>(1);
   const [data, setData] = useState<PaginatedResponse<Listing> | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    listingService
-      .getListings({
-        module: config.key,
-        subCategory,
-        search,
-        filters,
-        sortBy,
-        page,
-        pageSize: 6,
+    void Promise.resolve().then(() => {
+      if (!active) return;
+      setLoading(true);
+      setError(null);
+      return listingService.getListings({
+          module: config.key,
+          subCategory,
+          search,
+          filters,
+          sortBy,
+          page,
+          pageSize: 6,
+        });
       })
       .then((res) => {
-        if (active) {
+        if (active && res) {
           setData(res);
+          setLoading(false);
+        }
+      })
+      .catch((loadError: unknown) => {
+        if (active) {
+          setError(loadError instanceof Error ? loadError.message : 'Unable to load listings.');
           setLoading(false);
         }
       });
@@ -182,7 +192,11 @@ export default function ModuleExplorerClient({ config }: { config: ModuleConfig 
         </aside>
 
         <section className="lg:col-span-3">
-          {loading ? (
+          {error ? (
+            <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+              Could not load listings from the server: {error}
+            </p>
+          ) : loading ? (
             <LoadingGrid />
           ) : data && data.items.length > 0 ? (
             <>

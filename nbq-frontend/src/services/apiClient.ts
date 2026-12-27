@@ -1,12 +1,9 @@
-// src/services/apiClient.ts
-import { ENV } from '@/config/env';
-
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const url = `${ENV.API_BASE_URL}${path}`;
-  const res = await fetch(url, {
+  const isFormData = init?.body instanceof FormData;
+  const res = await fetch(path, {
     ...init,
     headers: {
-      'Content-Type': 'application/json',
+      ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
       ...(init?.headers || {}),
     },
   });

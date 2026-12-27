@@ -13,11 +13,16 @@ export default function HomePage() {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [featured, setFeatured] = useState<Listing[]>([]);
+  const [listingError, setListingError] = useState<string | null>(null);
 
   useEffect(() => {
-    listingService.getListings({ page: 1, pageSize: 6, sortBy: 'featured' }).then((res) => {
-      setFeatured(res.items);
-    });
+    listingService.getListings({ page: 1, pageSize: 6, sortBy: 'featured' })
+      .then((res) => setFeatured(res.items))
+      .catch((loadError: unknown) => {
+        setListingError(
+          loadError instanceof Error ? loadError.message : 'Unable to load featured listings.'
+        );
+      });
   }, []);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -85,6 +90,11 @@ export default function HomePage() {
             <ListingCard key={item.id} listing={item} />
           ))}
         </div>
+        {listingError && (
+          <p role="alert" className="mt-4 text-sm text-rose-700">
+            Featured listings could not be loaded from the server: {listingError}
+          </p>
+        )}
       </section>
 
       {/* Seasonal Weather & Safety */}
