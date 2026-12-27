@@ -1,5 +1,6 @@
 import React from 'react';
 import { ContentBlock } from '@/types/nbq.types';
+import { ImageCarousel } from '@/components/common/ImageCarousel';
 
 export function BlockRenderer({ blocks }: { blocks: ContentBlock[] }) {
   const sorted = [...blocks].sort((a, b) => a.order - b.order);
@@ -11,83 +12,58 @@ export function BlockRenderer({ blocks }: { blocks: ContentBlock[] }) {
         switch (block.type) {
           case 'FULL_IMAGE':
             return images.length ? (
-              <div
+              <ImageCarousel
                 key={block.id}
-                className={images.length > 1 ? 'grid grid-cols-1 gap-3 md:grid-cols-2' : ''}
-              >
-                {images.map((image, index) => (
-                  <figure
-                    key={`${block.id}-${index}`}
-                    className="overflow-hidden rounded-2xl border border-slate-200"
-                  >
-                    <img
-                      src={image}
-                      alt={`${block.heading || 'Listing photo'} ${index + 1}`}
-                      className="max-h-[440px] w-full object-cover"
-                    />
-                  </figure>
-                ))}
-              </div>
+                images={images}
+                alt={block.heading || 'Listing photo'}
+                className="h-72 md:h-[440px]"
+              />
             ) : null;
           case 'GALLERY':
-            return (
-              <div key={block.id} className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                {images.map((image, index) => (
-                  <img
-                    key={`${block.id}-${index}`}
-                    src={image}
-                    alt={`${block.heading || 'Listing gallery'} image ${index + 1}`}
-                    className="h-48 w-full rounded-xl object-cover"
-                  />
-                ))}
-              </div>
-            );
+            return images.length ? (
+              <ImageCarousel
+                key={block.id}
+                images={images}
+                alt={block.heading || 'Listing gallery'}
+                className="h-56 md:h-72"
+              />
+            ) : null;
           case 'LEFT_IMAGE_RIGHT_TEXT':
             return (
-              <div key={block.id} className="grid md:grid-cols-2 gap-6 items-center">
+              <div
+                key={block.id}
+                className={images.length > 0 ? 'grid md:grid-cols-2 gap-6 items-center' : 'space-y-2'}
+              >
                 {images.length > 0 && (
-                  <div className={images.length > 1 ? 'grid grid-cols-2 gap-2' : ''}>
-                    {images.map((image, index) => (
-                      <img
-                        key={`${block.id}-${index}`}
-                        src={image}
-                        alt={`${block.heading || 'Listing photo'} ${index + 1}`}
-                        className={`w-full rounded-xl object-cover ${
-                          images.length > 1 ? 'h-32 md:h-40' : 'h-60'
-                        }`}
-                      />
-                    ))}
-                  </div>
+                  <ImageCarousel
+                    images={images}
+                    alt={block.heading || 'Listing photo'}
+                    className="h-60"
+                  />
                 )}
                 <div className="space-y-2">
-                  {block.heading && <h3 className="text-lg font-bold text-slate-900">{block.heading}</h3>}
-                  {block.body && <p className="text-sm text-slate-700 leading-relaxed">{block.body}</p>}
+                  {block.heading && <h3 className="text-lg font-bold text-slate-600">{block.heading}</h3>}
+                  {block.body && <p className="text-sm text-slate-500 leading-relaxed">{block.body}</p>}
                 </div>
               </div>
             );
           case 'RIGHT_IMAGE_LEFT_TEXT':
             return (
-              <div key={block.id} className="grid md:grid-cols-2 gap-6 items-center">
-                <div className="space-y-2 order-2 md:order-1">
-                  {block.heading && <h3 className="text-lg font-bold text-slate-900">{block.heading}</h3>}
-                  {block.body && <p className="text-sm text-slate-700 leading-relaxed">{block.body}</p>}
+              <div
+                key={block.id}
+                className={images.length > 0 ? 'grid md:grid-cols-2 gap-6 items-center' : 'space-y-2'}
+              >
+                <div className={images.length > 0 ? 'order-2 space-y-2 md:order-1' : 'space-y-2'}>
+                  {block.heading && <h3 className="text-lg font-bold text-slate-600">{block.heading}</h3>}
+                  {block.body && <p className="text-sm text-slate-500 leading-relaxed">{block.body}</p>}
                 </div>
                 {images.length > 0 && (
-                  <div
-                    className={`order-1 md:order-2 ${
-                      images.length > 1 ? 'grid grid-cols-2 gap-2' : ''
-                    }`}
-                  >
-                    {images.map((image, index) => (
-                      <img
-                        key={`${block.id}-${index}`}
-                        src={image}
-                        alt={`${block.heading || 'Listing photo'} ${index + 1}`}
-                        className={`w-full rounded-xl object-cover ${
-                          images.length > 1 ? 'h-32 md:h-40' : 'h-60'
-                        }`}
-                      />
-                    ))}
+                  <div className="order-1 md:order-2">
+                    <ImageCarousel
+                      images={images}
+                      alt={block.heading || 'Listing photo'}
+                      className="h-60"
+                    />
                   </div>
                 )}
               </div>
@@ -95,8 +71,8 @@ export function BlockRenderer({ blocks }: { blocks: ContentBlock[] }) {
           default:
             return (
               <div key={block.id} className="space-y-2">
-                {block.heading && <h3 className="text-lg font-bold text-slate-900">{block.heading}</h3>}
-                {block.body && <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{block.body}</p>}
+                {block.heading && <h3 className="text-lg font-bold text-slate-600">{block.heading}</h3>}
+                {block.body && <p className="text-sm text-slate-500 leading-relaxed whitespace-pre-line">{block.body}</p>}
               </div>
             );
         }

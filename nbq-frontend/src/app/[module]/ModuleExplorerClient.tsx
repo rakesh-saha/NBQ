@@ -9,15 +9,46 @@ import { ListingCard } from '@/components/common/ListingCard';
 import { AdBanner } from '@/components/common/AdBanner';
 import { EmptyState, LoadingGrid } from '@/components/common/StateViews';
 
+interface ExplorerCriteria {
+  subCategory: string;
+  search: string;
+  filters: Record<string, string | boolean>;
+  sortBy: string;
+}
+
 export default function ModuleExplorerClient({ config }: { config: ModuleConfig }) {
   const [subCategory, setSubCategory] = useState<string>('ALL');
   const [search, setSearch] = useState<string>('');
   const [filters, setFilters] = useState<Record<string, string | boolean>>({});
   const [sortBy, setSortBy] = useState<string>(config.sortOptions[0].value);
+  const [appliedCriteria, setAppliedCriteria] = useState<ExplorerCriteria>({
+    subCategory: 'ALL',
+    search: '',
+    filters: {},
+    sortBy: config.sortOptions[0].value,
+  });
   const [page, setPage] = useState<number>(1);
   const [data, setData] = useState<PaginatedResponse<Listing> | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  const applySearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const nextCriteria = { subCategory, search: search.trim(), filters, sortBy };
+    const sameFilters =
+      JSON.stringify(Object.entries(appliedCriteria.filters).sort()) ===
+      JSON.stringify(Object.entries(nextCriteria.filters).sort());
+    if (
+      appliedCriteria.subCategory === nextCriteria.subCategory &&
+      appliedCriteria.search === nextCriteria.search &&
+      appliedCriteria.sortBy === nextCriteria.sortBy &&
+      sameFilters
+    ) {
+      return;
+    }
+    setAppliedCriteria(nextCriteria);
+    setPage(1);
+  };
 
   useEffect(() => {
     let active = true;
@@ -27,10 +58,10 @@ export default function ModuleExplorerClient({ config }: { config: ModuleConfig 
       setError(null);
       return listingService.getListings({
           module: config.key,
-          subCategory,
-          search,
-          filters,
-          sortBy,
+          subCategory: appliedCriteria.subCategory,
+          search: appliedCriteria.search,
+          filters: appliedCriteria.filters,
+          sortBy: appliedCriteria.sortBy,
           page,
           pageSize: 6,
         });
@@ -50,7 +81,7 @@ export default function ModuleExplorerClient({ config }: { config: ModuleConfig 
     return () => {
       active = false;
     };
-  }, [config.key, subCategory, search, filters, sortBy, page]);
+  }, [config.key, appliedCriteria, page]);
 
   return (
     <main className="min-h-screen bg-white pb-16">
@@ -68,16 +99,13 @@ export default function ModuleExplorerClient({ config }: { config: ModuleConfig 
             {config.description}
           </p>
 
-          <div className="mt-6 flex flex-col sm:flex-row gap-3">
+          <form onSubmit={applySearch} className="mt-6 flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
               <input
                 type="text"
                 value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
+                onChange={(e) => setSearch(e.target.value)}
                 placeholder={`Search ${config.key} by title, district, locality, or tags...`}
                 className={`w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 ${config.accent.ring}`}
               />
@@ -93,14 +121,19 @@ export default function ModuleExplorerClient({ config }: { config: ModuleConfig 
                 </option>
               ))}
             </select>
-          </div>
+            <button
+              type="submit"
+              className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition ${config.accent.primary}`}
+            >
+              Search
+            </button>
+          </form>
 
           <div className="mt-5 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => {
                 setSubCategory('ALL');
-                setPage(1);
               }}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
                 subCategory === 'ALL'
@@ -116,7 +149,6 @@ export default function ModuleExplorerClient({ config }: { config: ModuleConfig 
                 key={cat}
                 onClick={() => {
                   setSubCategory(cat);
-                  setPage(1);
                 }}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
                   subCategory === cat
@@ -155,7 +187,6 @@ export default function ModuleExplorerClient({ config }: { config: ModuleConfig 
                     value={(filters[f.key] as string) || 'ALL'}
                     onChange={(e) => {
                       setFilters((prev) => ({ ...prev, [f.key]: e.target.value }));
-                      setPage(1);
                     }}
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs"
                   >
@@ -177,7 +208,6 @@ export default function ModuleExplorerClient({ config }: { config: ModuleConfig 
                           ...prev,
                           [f.key]: e.target.checked ? true : '',
                         }));
-                        setPage(1);
                       }}
                       className="rounded border-slate-300"
                     />

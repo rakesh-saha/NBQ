@@ -183,8 +183,7 @@ export default function SubmitListingPage() {
       )}
 
       <form onSubmit={handleSubmit} className={isPreview ? '' : 'space-y-8'}>
-        {!isPreview && (
-          <>
+        <fieldset hidden={isPreview} disabled={isPreview} className="space-y-8">
             <section className="space-y-2">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-300">
                 Choose a Starter Template (Editable)
@@ -327,8 +326,7 @@ export default function SubmitListingPage() {
           seoTags={seoTags}
           onChangeTags={setSeoTags}
         />
-          </>
-        )}
+        </fieldset>
 
       {isPreview && (
         <ListingDetailContent listing={previewListing} module={module} showBackLink={false} />

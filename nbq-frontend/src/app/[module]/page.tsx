@@ -22,7 +22,7 @@ async function ResolvedModuleExplorer({
 
   if (!config) return notFound();
 
-  return <ModuleExplorerClient config={config} />;
+  return <ModuleExplorerClient key={config.key} config={config} />;
 }
 
 export default function DynamicModulePage({
